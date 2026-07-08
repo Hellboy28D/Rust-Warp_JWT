@@ -2,351 +2,523 @@
 
 🔐 Rust Warp JWT Authentication API
 
-A secure authentication and authorization API built with Rust, Warp, and JSON Web Tokens (JWT). This project demonstrates how to implement stateless authentication, role-based authorization, middleware, and secure API design using modern Rust backend development practices.
+A high-performance authentication and authorization REST API built with Rust, Warp, and JSON Web Tokens (JWT).
 
-The primary objective of this project is to understand how production web applications authenticate users, protect API endpoints, and manage user permissions without relying on server-side sessions.
+This project demonstrates how modern backend services authenticate users, authorize access to protected resources, and build secure middleware using Rust’s powerful type system and asynchronous programming model.
+
+Unlike traditional session-based authentication, this application uses stateless JWT authentication, making it scalable, lightweight, and suitable for cloud-native applications, REST APIs, and microservices.
+
+⸻
+
+📚 Table of Contents
+
+* Overview
+* Features
+* Tech Stack
+* Project Structure
+* How JWT Authentication Works
+* API Endpoints
+* Authentication Flow
+* Authorization Flow
+* Error Handling
+* Running the Project
+* Testing the API
+* Example Requests
+* Project Architecture
+* Rust Concepts Used
+* Security Features
+* Future Improvements
+* Learning Outcomes
+* License
 
 ⸻
 
 📖 Overview
 
-Authentication is one of the most important components of any backend application. Modern web applications typically rely on JWT (JSON Web Tokens) to securely authenticate users and authorize access to protected resources.
+Authentication is one of the most important aspects of backend development.
 
-This project implements a complete JWT authentication workflow using the Warp web framework. Users receive a signed token after authentication, and every subsequent request is validated before access to protected endpoints is granted.
+Every production-grade web application needs a secure mechanism for:
 
-The project also introduces role-based authorization, allowing different API endpoints to be restricted to specific user roles such as User and Admin.
+* Identifying users
+* Authenticating requests
+* Authorizing access to resources
+* Protecting sensitive endpoints
+
+This project demonstrates a complete implementation of JWT authentication using the Warp web framework.
+
+Users authenticate by sending their credentials to the login endpoint. After successful authentication, the server generates a signed JWT containing user information and role-based claims.
+
+Every subsequent request includes this token in the Authorization header.
+
+Protected routes verify the token before granting access.
 
 ⸻
 
 ✨ Features
 
-* 🔐 JWT-based authentication
-* 👤 Role-Based Access Control (RBAC)
-* 🛡 Secure middleware for protected routes
-* ⚡ Asynchronous request handling with Tokio
-* 🚀 High-performance Warp web server
-* 📦 JSON request and response handling
-* 🔑 Token generation and verification
-* ⌛ Token expiration support
-* ❌ Custom authentication error handling
-* 🧩 Modular project architecture
-* 🦀 Built entirely in Rust
-
-⸻
-
-🛠 Tech Stack
-
-Language
-
-* Rust
-
-Web Framework
-
-* Warp
-
-Runtime
-
-* Tokio
-
 Authentication
 
-* JSON Web Tokens (JWT)
+* JWT Token Generation
+* JWT Verification
+* Secure Bearer Authentication
+* Token Expiration
+* Custom Claims
 
-Serialization
+Authorization
 
-* Serde
-* Serde JSON
+* Role-Based Access Control (RBAC)
+* User Routes
+* Admin Routes
+* Protected Endpoints
 
-Date & Time
+Backend
 
-* Chrono
+* Warp HTTP Server
+* Async Request Handling
+* Middleware-Based Authentication
+* JSON Serialization
+* Modular Project Structure
 
 Error Handling
 
-* thiserror
+* Invalid Credentials
+* Missing Authorization Header
+* Invalid JWT
+* Expired JWT
+* Unauthorized Requests
+* Permission Errors
+
+⸻
+
+🚀 Tech Stack
+
+Technology	Purpose
+Rust	Programming Language
+Warp	HTTP Web Framework
+Tokio	Async Runtime
+JWT	Authentication
+jsonwebtoken	Token Generation & Verification
+Serde	Serialization
+Chrono	Date & Time
+thiserror	Error Handling
 
 ⸻
 
 📂 Project Structure
 
-Rust-Warp_JWT/
+rust-warp-jwt-example/
 │
 ├── Cargo.toml
 ├── Cargo.lock
 ├── README.md
-├── .gitignore
 │
 └── src/
     ├── main.rs
     ├── auth.rs
-    ├── error.rs
-    ├── handler.rs
-    └── routes.rs
+    └── error.rs
 
 ⸻
 
-🔑 JWT Authentication Flow
+🏗 Architecture
 
-             User Login
+                Client
                   │
                   ▼
-      Validate Credentials
+          Login Request
                   │
                   ▼
-         Generate JWT Token
+          Verify Credentials
                   │
                   ▼
-     Return Token to Client
+          Generate JWT Token
                   │
                   ▼
-Client Stores JWT Securely
+          Return JWT Token
                   │
                   ▼
- Authorization: Bearer <JWT>
+────────────────────────────────────
+Client sends
+Authorization:
+Bearer <JWT>
                   │
                   ▼
-      Authentication Middleware
+        Authentication Middleware
                   │
                   ▼
-      Verify JWT Signature
+         Verify JWT Signature
                   │
                   ▼
-       Check Token Expiration
+        Check Token Expiration
                   │
                   ▼
-       Validate User Role
+          Validate User Role
                   │
                   ▼
-     Access Protected Resource
-
-⸻
-
-🔐 Authentication Process
-
-The authentication system follows these steps:
-
-1. User submits login credentials.
-2. Server validates the credentials.
-3. JWT claims are generated.
-4. The token is signed using a secret key.
-5. The signed JWT is returned to the client.
-6. The client includes the token in the Authorization header for future requests.
-7. Middleware verifies the token before allowing access to protected routes.
-8. User permissions are checked before executing the requested operation.
+         Execute Route Handler
+                  │
+                  ▼
+           JSON Response
 
 ⸻
 
-👤 Role-Based Authorization
+🔐 JWT Authentication
 
-The project supports multiple user roles.
+This project implements stateless authentication using JSON Web Tokens.
+
+Each token contains:
+
+* User ID
+* User Role
+* Expiration Timestamp
+
+Example payload:
+
+{
+    "sub":"1",
+    "role":"Admin",
+    "exp":1700000000
+}
+
+The payload is digitally signed using the HS512 hashing algorithm.
+
+⸻
+
+👤 User Roles
+
+The application currently supports two roles.
 
 User
 
-* Access public APIs
-* Access personal resources
+Can access
+
+* /user
+
+Cannot access
+
+* /admin
+
+⸻
 
 Admin
 
-* Full administrative access
-* Manage protected resources
-* Access administrator-only endpoints
+Can access
 
-Every protected route checks both authentication and authorization before processing the request.
+* /user
+* /admin
+
+⸻
+
+🔄 Authentication Flow
+
+Step 1
+
+Client sends login credentials.
+
+POST /login
+
+Body
+
+{
+    "email":"admin@adminaty.com",
+    "pw":"4321"
+}
+
+⸻
+
+Step 2
+
+Server validates credentials.
+
+⸻
+
+Step 3
+
+JWT Token is generated.
+
+⸻
+
+Step 4
+
+Client stores the token.
+
+⸻
+
+Step 5
+
+Client sends
+
+Authorization: Bearer eyJhbGc...
+
+⸻
+
+Step 6
+
+Middleware verifies
+
+* Signature
+* Expiration
+* Role
+
+⸻
+
+Step 7
+
+Protected route executes.
+
+⸻
+
+📡 API Endpoints
+
+Login
+
+POST /login
+
+Request
+
+{
+    "email":"user@userland.com",
+    "pw":"1234"
+}
+
+Response
+
+{
+    "token":"eyJhbGc..."
+}
+
+⸻
+
+User Endpoint
+
+GET /user
+
+Requires
+
+Authorization:
+Bearer <JWT>
+
+Response
+
+Hello User 1
+
+⸻
+
+Admin Endpoint
+
+GET /admin
+
+Requires
+
+Authorization:
+Bearer <JWT>
+
+Admin only.
+
+Response
+
+Hello Admin 2
+
+⸻
+
+⚠ Error Responses
+
+Missing Header
+
+{
+    "status":"400 Bad Request",
+    "message":"no auth header"
+}
+
+Invalid Token
+
+{
+    "status":"401 Unauthorized",
+    "message":"jwt token not valid"
+}
+
+Wrong Credentials
+
+{
+    "status":"403 Forbidden",
+    "message":"wrong credentials"
+}
+
+Permission Denied
+
+{
+    "status":"401 Unauthorized",
+    "message":"no permission"
+}
+
+⸻
+
+▶ Running the Project
+
+Clone the repository.
+
+git clone https://github.com/Hellboy28D/Rust-Warp_JWT.git
+
+Move into the project.
+
+cd Rust-Warp_JWT
+
+Build.
+
+cargo build
+
+Run.
+
+cargo run
+
+The server starts on
+
+http://127.0.0.1:8000
+
+⸻
+
+🧪 Testing
+
+Login
+
+curl -X POST \
+http://127.0.0.1:8000/login \
+-H "Content-Type: application/json" \
+-d '{
+"email":"admin@adminaty.com",
+"pw":"4321"
+}'
+
+Use returned token
+
+curl \
+http://127.0.0.1:8000/admin \
+-H "Authorization: Bearer YOUR_TOKEN"
+
+⸻
+
+🦀 Rust Concepts Demonstrated
+
+This project demonstrates practical usage of
+
+* Ownership
+* Borrowing
+* Lifetimes
+* Traits
+* Structs
+* Enums
+* Modules
+* Async Programming
+* Futures
+* Tokio Runtime
+* Error Propagation
+* Pattern Matching
+* Generic Result Types
+* Middleware
+* Closures
+* Filters
+* Smart Pointers (Arc)
+* HashMaps
+* Serialization
+* Deserialization
 
 ⸻
 
 🔒 Security Features
 
-* Signed JWT tokens
-* Bearer token authentication
-* Token expiration validation
-* Secure request middleware
-* Authorization header verification
-* Custom authentication errors
-* Protected API endpoints
+* Stateless Authentication
+* JWT Tokens
+* HS512 Signing Algorithm
+* Role-Based Authorization
+* Authorization Header Validation
+* Token Expiration
+* Middleware Authentication
+* Custom Error Responses
 
 ⸻
 
-⚙️ Project Architecture
+📈 Future Improvements
 
-HTTP Request
-      │
-      ▼
-Warp Router
-      │
-      ▼
-Authentication Middleware
-      │
-      ▼
-JWT Verification
-      │
-      ▼
-Role Validation
-      │
-      ▼
-Route Handler
-      │
-      ▼
-JSON Response
+Potential enhancements include
 
-⸻
-
-📦 Main Components
-
-Authentication Module
-
-Responsible for:
-
-* Creating JWT tokens
-* Verifying JWT tokens
-* Reading Authorization headers
-* Extracting claims
-* Validating roles
-
-⸻
-
-Error Module
-
-Provides centralized error handling for:
-
-* Invalid JWT
-* Missing Authorization header
-* Expired token
-* Unauthorized access
-* Invalid credentials
-* Permission errors
-
-⸻
-
-Route Handlers
-
-Responsible for:
-
-* Processing API requests
-* Returning JSON responses
-* Calling authentication middleware
-* Business logic execution
-
-⸻
-
-📚 Rust Concepts Demonstrated
-
-This project showcases several important Rust concepts:
-
-* Ownership
-* Borrowing
-* Lifetimes
-* Structs
-* Enums
-* Traits
-* Pattern Matching
-* Async/Await
-* Generic Result Types
-* Error Propagation
-* Modular Programming
-* Closures
-* Middleware Design
-* HTTP Filters
-
-⸻
-
-📡 Example Request
-
-GET /admin
-Authorization: Bearer eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9...
-
-Successful response:
-
-{
-    "message": "Access granted"
-}
-
-Unauthorized response:
-
-{
-    "message": "Invalid or expired token"
-}
-
-⸻
-
-🚀 Future Improvements
-
-Potential enhancements include:
-
-* User registration
 * Password hashing using Argon2
-* Refresh tokens
-* Token revocation
+* User registration
+* Refresh Tokens
 * Logout functionality
+* Token blacklisting
+* Environment-based JWT secret
+* Database integration
+* PostgreSQL support
+* MongoDB support
+* User management APIs
 * Email verification
 * Password reset
-* OAuth integration
-* Multiple user roles
-* Permission-based authorization
-* Database-backed user storage
 * Docker support
-* Environment-based configuration
-* API documentation with OpenAPI
-* Unit and integration testing
+* Kubernetes deployment
+* Swagger/OpenAPI documentation
+* Unit tests
+* Integration tests
+* CI/CD pipelines
 * Structured logging
 * Rate limiting
 * HTTPS deployment
-* CI/CD automation
+* OAuth2 integration
+* Multi-factor authentication
 
 ⸻
 
-💡 Learning Outcomes
+🎯 Learning Outcomes
 
-Developing this project provided practical experience with:
+Building this project provided practical experience with
 
-* Stateless authentication
-* JWT generation and validation
+* Authentication systems
+* Authorization middleware
+* JWT internals
 * Secure API development
-* Middleware implementation
-* Building RESTful services
-* Error handling strategies
-* Role-based authorization
-* Asynchronous backend programming
-* Designing modular Rust applications
+* Warp filters
+* Async Rust
+* Error handling
+* REST API architecture
+* Modular backend design
+* Production-style Rust project organization
 
 ⸻
 
-🎯 Why JWT?
+💡 Why JWT?
 
-JSON Web Tokens provide several advantages over traditional session-based authentication:
+JWT enables secure and scalable authentication without maintaining server-side sessions.
 
-* Stateless authentication
-* Better scalability
-* Reduced server memory usage
-* Easy integration with mobile and web clients
-* Suitable for distributed systems and microservices
+Advantages include
 
-⸻
+* Stateless architecture
+* Horizontal scalability
+* Faster authentication
+* Mobile-friendly
+* Microservice compatible
+* Easy API integration
 
-📈 Project Goals
-
-This project was built to deepen understanding of secure backend development while exploring how authentication systems are implemented in modern web applications using Rust.
-
-The focus was not only on making authentication work, but also on writing modular, maintainable, and extensible code that can serve as the foundation for larger backend systems.
+These characteristics make JWT one of the most widely adopted authentication mechanisms for modern backend systems.
 
 ⸻
 
 🤝 Contributing
 
-Contributions, suggestions, and improvements are welcome.
+Contributions are welcome.
 
-If you’d like to contribute:
+To contribute:
 
-* Fork the repository
-* Create a feature branch
-* Commit your changes
-* Open a pull request
+1. Fork the repository.
+2. Create a feature branch.
+3. Commit your changes.
+4. Push your branch.
+5. Open a Pull Request.
+
+Suggestions for new features, bug fixes, and improvements are always appreciated.
 
 ⸻
 
 📄 License
 
-This project is released under the MIT License.
+This project is licensed under the MIT License.
 
 ⸻
 
@@ -354,4 +526,6 @@ This project is released under the MIT License.
 
 Hellboy
 
-Thank you for checking out this project! If you found it useful or interesting, consider giving the repository a ⭐ on GitHub. Feedback, ideas, and contributions are always appreciated.
+If you found this project helpful, consider giving the repository a ⭐ on GitHub. It helps support the project and encourages further development.
+
+Happy Coding! 🦀🚀
